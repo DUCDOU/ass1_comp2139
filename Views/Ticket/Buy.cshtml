@@ -1,0 +1,97 @@
+@model Event
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="mb-0">Purchase Tickets</h2>
+                </div>
+                <div class="card-body">
+                    <!-- Event Information -->
+                    <div class="mb-4">
+                        <h3 class="text-primary">@Model.Title</h3>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Date:</strong> @Model.EventDate.ToString("dd/MM/yyyy")</p>
+                                <p><strong>Time:</strong> @Model.EventDate.ToString("HH:mm")</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Price:</strong> <span class="h5 text-success">@Model.TicketPrice.ToString("C")</span></p>
+                                <p><strong>Available:</strong> 
+                                    <span class="@(Model.AvailableTickets < 5 ? "text-danger fw-bold" : "text-success")">
+                                        @Model.AvailableTickets tickets left
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (ViewBag.Message != null)
+                    {
+                        <div class="alert alert-danger">
+                            @ViewBag.Message
+                        </div>
+                    }
+
+                    <!-- Purchase Form -->
+                    <form method="POST" asp-action="ConfirmPurchase" asp-route-id="@Model.EventId">
+                        
+                        <div class="mb-3">
+                            <label for="quantity" class="form-label">Quantity</label>
+                            <select name="quantity" id="quantity" class="form-select" onchange="updateTotal()">
+                                @for (int i = 1; i <= Math.Min(10, Model.AvailableTickets); i++)
+                                {
+                                    <option value="@i">@i @(i == 1 ? "ticket" : "tickets")</option>
+                                }
+                            </select>
+                        </div>
+                        
+                        <hr>
+                        
+                        <h5>Your Information</h5>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="guestName" class="form-label">Full Name *</label>
+                                    <input type="text" name="guestName" id="guestName" class="form-control" 
+                                           placeholder="Enter your name" required />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="guestEmail" class="form-label">Email Address *</label>
+                                    <input type="email" name="guestEmail" id="guestEmail" class="form-control" 
+                                           placeholder="Enter your email" required />
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Total Cost -->
+                        <div class="card border-primary mb-3">
+                            <div class="card-body text-center">
+                                <h5>Total Cost: <span id="totalCost" class="text-success">@Model.TicketPrice.ToString("C")</span></h5>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="/Ticket" class="btn btn-secondary">Back to Events</a>
+                            <button type="submit" class="btn btn-primary btn-lg">Buy Now</button>
+                        </div>
+                        
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateTotal() {
+        const quantity = document.querySelector('select[name="quantity"]').value;
+        const pricePerTicket = parseFloat(@Model.TicketPrice);
+        const total = parseFloat(quantity) * pricePerTicket;
+        document.getElementById('totalCost').textContent = '$' + total.toFixed(2);
+    }
+</script>

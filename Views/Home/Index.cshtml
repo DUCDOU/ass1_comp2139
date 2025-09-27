@@ -1,0 +1,81 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="d-flex align-items-center justify-content-center min-vh-100">
+    <div class="text-center">
+        <h1 class="display-4 mb-4">Virtual Event Ticketing System</h1>
+        <p class="lead mb-5">Discover and purchase tickets for amazing virtual events!</p>
+        
+        <div class="row justify-content-center">
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <div class="mb-3">
+                            <i class="fas fa-calendar-alt fa-3x text-primary"></i>
+                        </div>
+                        <h5 class="card-title">Browse Events</h5>
+                        <p class="card-text">View all available events and find something interesting.</p>
+                        <a href="@Url.Action("Index", "Ticket")" class="btn btn-primary">Browse Events</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <div class="mb-3">
+                            <i class="fas fa-search fa-3x text-info"></i>
+                        </div>
+                        <h5 class="card-title">Search Events</h5>
+                        <p class="card-text">Find specific events using our search filters.</p>
+                        <a href="@Url.Action("Search", "Ticket")" class="btn btn-info">Search Events</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <div class="mb-3">
+                            <i class="fas fa-plus-circle fa-3x text-success"></i>
+                        </div>
+                        <h5 class="card-title">Add Event</h5>
+                        <p class="card-text">Create and manage your own virtual events.</p>
+                        <a href="@Url.Action("Create", "Ticket")" class="btn btn-success">Add Event</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Custom styles for perfect centering */
+    .min-vh-100 {
+        min-height: calc(100vh - 120px); /* Adjust for navbar and footer */
+    }
+    
+    .card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important;
+    }
+    
+    .display-4 {
+        font-weight: 700;
+        color: #2c3e50;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .lead {
+        font-size: 1.4rem;
+        color: #6c757d;
+    }
+    
+    /* Icon styling */
+    .fa-calendar-alt { color: #0d6efd !important; }
+    .fa-search { color: #17a2b8 !important; }
+    .fa-plus-circle { color: #28a745 !important; }
+</style>

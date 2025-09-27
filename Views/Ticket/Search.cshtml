@@ -1,0 +1,256 @@
+@using assignment_1_comp2139_main.Models
+@model IEnumerable<Event>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="mb-4">Search for tickets</h1>
+            
+            <!-- Search Form -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Search Filters</h5>
+                </div>
+                <div class="card-body">
+                    <form method="GET" asp-action="Search" asp-controller="Ticket">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="keyword" class="form-label">Search by Title</label>
+                                    <input name="keyword" id="keyword" type="text" class="form-control" 
+                                           placeholder="Search title, category, or date (e.g., 'Jan 2025')" value="@ViewBag.Keyword" />
+                                    <div class="form-text">Search events by title</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="categoryId" class="form-label">Category Filter</label>
+                                    <select name="categoryId" id="categoryId" class="form-select">
+                                        <option value="">All Categories</option>
+                                        @if (ViewBag.Categories != null)
+                                        {
+                                            @foreach (var category in ViewBag.Categories)
+                                            {
+                                                @if (ViewBag.CategoryId == category.CategoryId)
+                                                {
+                                                    <option value="@category.CategoryId" selected>@category.Name</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@category.CategoryId">@category.Name</option>
+                                                }
+                                            }
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Date Range Filter (Assignment Requirement) -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="startDate" class="form-label">From Date</label>
+                                    <input type="date" name="startDate" id="startDate" class="form-control" 
+                                           value="@ViewBag.StartDate" />
+                                    <div class="form-text">Filter events from this date onwards</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="endDate" class="form-label">To Date</label>
+                                    <input type="date" name="endDate" id="endDate" class="form-control" 
+                                           value="@ViewBag.EndDate" />
+                                    <div class="form-text">Filter events up to this date</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="availability" class="form-label">Ticket Availability Status</label>
+                                    <select name="availability" id="availability" class="form-select">
+                                        <option value="">All Events</option>
+                                        @if (ViewBag.Availability == "available")
+                                        {
+                                            <option value="available" selected>Available Tickets</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="available">Available Tickets</option>
+                                        }
+                                        
+                                        @if (ViewBag.Availability == "soldout")
+                                        {
+                                            <option value="soldout" selected>Sold Out</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="soldout">Sold Out</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="sortBy" class="form-label">Sort Results By</label>
+                                    <select name="sortBy" id="sortBy" class="form-select">
+                                        @if (ViewBag.SortBy == "title")
+                                        {
+                                            <option value="title" selected>Title (A-Z)</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="title">Title (A-Z)</option>
+                                        }
+                                        
+                                        @if (ViewBag.SortBy == "date")
+                                        {
+                                            <option value="date" selected>Date (Earliest First)</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="date">Date (Earliest First)</option>
+                                        }
+                                        
+                                        @if (ViewBag.SortBy == "price")
+                                        {
+                                            <option value="price" selected>Price (Low to High)</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="price">Price (Low to High)</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <button type="submit" class="btn btn-primary me-2">Search</button>
+                                <a href="/Ticket" class="btn btn-outline-secondary">Back to All Events</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Search Results -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="mb-0">Search Results</h3>
+                    @if (Model != null)
+                    {
+                        <span class="badge bg-primary">@Model.Count() events found</span>
+                    }
+                </div>
+                <div class="card-body">
+                    @if (Model != null && Model.Any())
+                    {
+                        <div class="row">
+                            @foreach (var evt in Model)
+                            {
+                                <div class="col-lg-6 col-md-12 mb-4">
+                                    <div class="card h-100 border-left-primary">
+                                        <div class="card-header d-flex justify-content-between align-items-center">
+                                            <span class="badge bg-secondary">@evt.Category.Name</span>
+                                            @if (evt.AvailableTickets == 0)
+                                            {
+                                                <span class="badge bg-danger">SOLD OUT</span>
+                                            }
+                                            else if (evt.AvailableTickets < 5)
+                                            {
+                                                <span class="badge bg-warning text-dark">Only @evt.AvailableTickets left!</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-success">Available</span>
+                                            }
+                                        </div>
+                                        <div class="card-body">
+                                            <h5 class="card-title">@evt.Title</h5>
+                                            <div class="row">
+                                                <div class="col-6">
+                                                    <p class="mb-1"><strong>Date:</strong> @evt.EventDate.ToString("dd/MM/yyyy")</p>
+                                                    <p class="mb-1"><strong>Time:</strong> @evt.EventDate.ToString("HH:mm")</p>
+                                                </div>
+                                                <div class="col-6">
+                                                    <p class="mb-1"><strong>Price:</strong> @evt.TicketPrice.ToString("C")</p>
+                                                    <p class="mb-1"><strong>Available:</strong> @evt.AvailableTickets tickets</p>
+                                                </div>
+                                            </div>
+                                            
+                                            @if (evt.AvailableTickets > 0 && evt.AvailableTickets < 5)
+                                            {
+                                                <div class="alert alert-warning py-2 mt-2">
+                                                    <small><strong>Hurry! Only @evt.AvailableTickets tickets left!</strong></small>
+                                                </div>
+                                            }
+                                        </div>
+                                        <div class="card-footer d-flex justify-content-between align-items-center">
+                                            @if (evt.AvailableTickets > 0)
+                                            {
+                                                <a href="@Url.Action("Buy", "Ticket", new { id = evt.EventId })"
+                                                   onclick="delay(event, @evt.EventId)"
+                                                   class="btn btn-primary">
+                                                   Buy Ticket
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                <button class="btn btn-secondary" disabled>Sold Out</button>
+                                            }
+                                            <div class="loader"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else if (Model != null)
+                    {
+                        <div class="alert alert-info text-center">
+                            <h4>No events found</h4>
+                            <p>No events found matching your search criteria.</p>
+                            <a href="/Ticket/Search" class="btn btn-primary me-2">Clear search</a>
+                            <a href="/Ticket" class="btn btn-outline-secondary">View all events</a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-secondary text-center">
+                            <p>Use the search form above to find events.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    var $ = document.querySelector.bind(document);
+
+    function delay(e, eventId) {
+        e.preventDefault();
+        alert("You will be redirected in 3 seconds");
+
+        var loaderDiv = e.target.parentElement.querySelector(".loader");
+        loaderDiv.innerHTML = `
+            <div class="loader">
+              <div class="loader-square"></div>
+              <div class="loader-square"></div>
+              <div class="loader-square"></div>
+              <div class="loader-square"></div>
+              <div class="loader-square"></div>
+              <div class="loader-square"></div>
+              <div class="loader-square"></div>
+            </div>`;
+
+        setTimeout(function() {
+            window.location.href = '/Ticket/Buy/' + eventId;
+        }, 3000);
+    }
+</script>
